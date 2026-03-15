@@ -47,6 +47,35 @@
       <div id="status" class="status"></div>
     </section>
 
+    <section id="howToExport" class="how-to">
+      <h3>¿Cómo descargar tu archivo de Instagram?</h3>
+
+      <ol>
+        <li>Entrá a <strong>Instagram.com</strong> desde una computadora o desde tu teléfono celular a tu aplicación de
+          <strong>Instagram</strong>.
+        </li>
+        <li>Andá a <strong>Configuración → Tu actividad → Descargar tu información</strong>.</li>
+        <li>Elegí <strong>“Descargar o transferir información”</strong>.</li>
+        <li>Seleccioná <strong>“Tipos de información específicos”</strong>.</li>
+        <li>Marcá <strong>“Seguidores y seguidos”</strong>.</li>
+      </ol>
+
+      <div class="tip">
+        <strong>Importante:</strong><br>
+        Elegí formato <strong>JSON</strong> (más fácil de procesar) o <strong>HTML</strong> siendo esta la opción por
+        defecto (La aplicación soporta ambos por igual).
+      </div>
+
+      <div class="tip">
+        Configurá el intervalo de fechas como <strong>“Desde el principio”</strong> y solicitá la descarga.
+      </div>
+
+      <div class="tip">
+        Instagram te notificara vía email cuándo la descarga esté completada y deberás descargar el .zip desde la misma
+        aplicación.
+      </div>
+    </section>
+
     <div id="analysisInfo" class="analysis-info hidden">
       <div class="analysis-row">
         <div>
@@ -59,7 +88,7 @@
           <div id="analysisDate" class="analysis-date"></div>
         </div>
 
-        <button id="clearAnalysis" class="secondary-button">
+        <button type="button" id="clearAnalysis" class="secondary-button">
           Limpiar
         </button>
       </div>
@@ -97,16 +126,16 @@
 
       <div class="toolbar">
         <div class="tabs" id="tabs">
-          <button class="tab active" data-tab="notFollowingBack">No te siguen</button>
-          <button class="tab" data-tab="fans">No seguís</button>
-          <button class="tab" data-tab="mutuals">Mutuos</button>
-          <button class="tab" data-tab="followers">Seguidores</button>
-          <button class="tab" data-tab="following">Seguidos</button>
+          <button type="button" class="tab active" data-tab="notFollowingBack">No te siguen</button>
+          <button type="button" class="tab" data-tab="fans">No seguís</button>
+          <button type="button" class="tab" data-tab="mutuals">Mutuos</button>
+          <button type="button" class="tab" data-tab="followers">Seguidores</button>
+          <button type="button" class="tab" data-tab="following">Seguidos</button>
         </div>
 
         <div class="actions">
-          <input type="text" id="search" placeholder="Buscar usuario..." />
-          <button id="exportCsvButton" class="secondary-button">Exportar CSV</button>
+          <input type="text" id="search" placeholder="Buscar usuario..." aria-label="Buscar usuario" />
+          <button type="button" id="exportCsvButton" class="secondary-button">Exportar CSV</button>
         </div>
       </div>
 
@@ -136,12 +165,12 @@
       </p>
     </section>
 
-    <div id="detailModal" class="modal hidden">
+    <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
       <div class="modal-backdrop" id="modalBackdrop"></div>
       <div class="modal-content">
         <div class="modal-header">
-          <h3>Detalle del registro</h3>
-          <button id="closeModalButton" class="close-button">✕</button>
+          <h3 id="detailModalTitle">Detalle del registro</h3>
+          <button type="button" id="closeModalButton" class="close-button" aria-label="Cerrar detalle">✕</button>
         </div>
         <div id="modalBody" class="modal-body"></div>
       </div>

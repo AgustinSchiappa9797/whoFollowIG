@@ -25,10 +25,12 @@ const mobileCards = document.getElementById("mobileCards");
 const viewTitle = document.getElementById("viewTitle");
 const viewCount = document.getElementById("viewCount");
 
-const analysisInfo = document.getElementById("analysisInfo")
-const analysisFileName = document.getElementById("analysisFileName")
-const analysisDate = document.getElementById("analysisDate")
-const clearAnalysisButton = document.getElementById("clearAnalysis")
+const analysisInfo = document.getElementById("analysisInfo");
+const analysisFileName = document.getElementById("analysisFileName");
+const analysisDate = document.getElementById("analysisDate");
+const clearAnalysisButton = document.getElementById("clearAnalysis");
+
+const howToExport = document.getElementById("howToExport");
 
 function getTabLabel(tabKey) {
     const labels = {
@@ -123,61 +125,95 @@ document.addEventListener("keydown", (event) => {
 });
 
 if (clearAnalysisButton) {
-    clearAnalysisButton.addEventListener("click", () => {
+    clearAnalysisButton.addEventListener("click", resetAnalysisState);
+}
+
+restoreSavedAnalysisMeta();
+
+function restoreSavedAnalysisMeta() {
+    try {
+        const savedAnalysis = localStorage.getItem("igFollowInspectorLastAnalysis");
+        if (!savedAnalysis) return;
+
+        const meta = JSON.parse(savedAnalysis);
+        if (!meta?.fileName || !meta?.date) return;
+
+        showAnalysisInfo(meta);
+    } catch {
         localStorage.removeItem("igFollowInspectorLastAnalysis");
+    }
+}
 
+function resetAnalysisState() {
+    localStorage.removeItem("igFollowInspectorLastAnalysis");
+
+    if (analysisInfo) {
         analysisInfo.classList.add("hidden");
+    }
+
+    if (summarySection) {
         summarySection.classList.add("hidden");
+    }
+
+    if (resultsSection) {
         resultsSection.classList.add("hidden");
+    }
+
+    if (emptyState) {
         emptyState.classList.add("hidden");
+    }
 
-        tableBody.innerHTML = "";
-        mobileCards.innerHTML = "";
-        searchInput.value = "";
-        setStatus("");
+    if (howToExport) {
+        howToExport.classList.remove("hidden");
+    }
 
-        appData = {
-            followers: [],
-            following: [],
-            notFollowingBack: [],
-            fans: [],
-            mutuals: []
-        };
+    tableBody.innerHTML = "";
+    mobileCards.innerHTML = "";
+    searchInput.value = "";
+    setStatus("");
 
-        activeTab = "notFollowingBack";
-        currentTableRows = [];
+    appData = {
+        followers: [],
+        following: [],
+        notFollowingBack: [],
+        fans: [],
+        mutuals: []
+    };
 
-        document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
-        const defaultTab = document.querySelector('.tab[data-tab="notFollowingBack"]');
-        if (defaultTab) {
-            defaultTab.classList.add("active");
-        }
+    activeTab = "notFollowingBack";
+    currentTableRows = [];
 
-        viewTitle.textContent = "Vista actual: No te siguen";
-        viewCount.textContent = "0 resultados";
+    document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+    const defaultTab = document.querySelector('.tab[data-tab="notFollowingBack"]');
+    if (defaultTab) {
+        defaultTab.classList.add("active");
+    }
 
-        analysisFileName.textContent = "";
-        analysisDate.textContent = "";
+    if (tabsContainer) {
+        tabsContainer.scrollLeft = 0;
+    }
 
-        if (fileInput) {
-            fileInput.value = "";
-        }
-    });
+    viewTitle.textContent = "Vista actual: No te siguen";
+    viewCount.textContent = "0 resultados";
+
+    analysisFileName.textContent = "";
+    analysisDate.textContent = "";
+
+    if (fileInput) {
+        fileInput.value = "";
+    }
 }
 
 function showAnalysisInfo(meta) {
+    analysisFileName.textContent = meta.fileName;
 
-    analysisFileName.textContent = meta.fileName
-
-    const date = new Date(meta.date)
-
+    const date = new Date(meta.date);
     analysisDate.textContent =
         date.toLocaleDateString() +
         " " +
-        date.toLocaleTimeString()
+        date.toLocaleTimeString();
 
-    analysisInfo.classList.remove("hidden")
-
+    analysisInfo.classList.remove("hidden");
 }
 
 async function processZipFile(file) {
@@ -189,10 +225,6 @@ async function processZipFile(file) {
 
         const followersFiles = findFollowersFiles(fileNames);
         const followingFiles = findFollowingFiles(fileNames);
-
-        // console.log("Archivos en el ZIP:", fileNames);
-        // console.log("Followers detectados:", followersFiles);
-        // console.log("Following detectados:", followingFiles);
 
         if (!followersFiles.length) {
             throw new Error("No encontré archivos de followers en el ZIP.");
@@ -238,22 +270,31 @@ async function processZipFile(file) {
         summarySection.classList.remove("hidden");
         resultsSection.classList.remove("hidden");
 
+        if (howToExport) {
+            howToExport.classList.add("hidden");
+        }
+
         const conflicts = [...followers, ...following].filter((u) => u.hasMismatch).length;
-        setStatus(`Listo. Seguidores: ${appData.followers.length}. Seguidos: ${appData.following.length}. Registros con posible inconsistencia: ${conflicts}.`, "success");
+        setStatus(
+            `Listo. Seguidores: ${appData.followers.length}. Seguidos: ${appData.following.length}. Registros con posible inconsistencia: ${conflicts}.`,
+            "success"
+        );
 
         const analysisMeta = {
             fileName: file.name,
             date: new Date().toISOString()
-        }
+        };
 
-        localStorage.setItem("igFollowInspectorLastAnalysis", JSON.stringify(analysisMeta))
-
-        showAnalysisInfo(analysisMeta)
+        localStorage.setItem("igFollowInspectorLastAnalysis", JSON.stringify(analysisMeta));
+        showAnalysisInfo(analysisMeta);
     } catch (error) {
-        // console.error(error);
         setStatus(error.message || "Ocurrió un error procesando el ZIP.", "error");
         summarySection.classList.add("hidden");
         resultsSection.classList.add("hidden");
+
+        if (howToExport) {
+            howToExport.classList.remove("hidden");
+        }
     }
 }
 
@@ -413,8 +454,6 @@ function renderActiveTable() {
 
     if (!rows.length) {
         emptyState.classList.remove("hidden");
-        tableBody.innerHTML = "";
-        mobileCards.innerHTML = "";
         return;
     }
 
