@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IG Follow Checker</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="brand">
+        <div class="brand-mark">
+          <div class="ig-ring">
+            <span class="ig-dot"></span>
+          </div>
+          <span class="spy-eye">👁️</span>
+        </div>
+
+        <div>
+          <h1>IG Follow Inspector</h1>
+          <p class="subtitle">
+            Analizá tu export de Instagram y detectá relaciones entre seguidores y seguidos.
+          </p>
+          <p class="privacy">
+            Todo se procesa localmente en tu navegador. No se sube nada a ningún servidor.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <section class="upload-section">
+      <label for="fileInput" class="upload-button">Seleccionar ZIP</label>
+      <input type="file" id="fileInput" accept=".zip" hidden />
+
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-zone-inner">
+          <div class="drop-icon">📦</div>
+          <div class="drop-title">Arrastrá tu ZIP de Instagram</div>
+          <div class="drop-text">o tocá “Seleccionar ZIP” para cargarlo</div>
+        </div>
+      </div>
+
+      <div id="status" class="status"></div>
+    </section>
+
+    <div id="analysisInfo" class="analysis-info hidden">
+      <div class="analysis-row">
+        <div>
+          <div class="analysis-label">Archivo analizado</div>
+          <div id="analysisFileName" class="analysis-file"></div>
+        </div>
+
+        <div>
+          <div class="analysis-label">Analizado</div>
+          <div id="analysisDate" class="analysis-date"></div>
+        </div>
+
+        <button id="clearAnalysis" class="secondary-button">
+          Limpiar
+        </button>
+      </div>
+    </div>
+
+    <section id="summary" class="summary hidden">
+      <div class="card">
+        <h3>Seguidores</h3>
+        <span id="followersCount">0</span>
+      </div>
+      <div class="card">
+        <h3>Seguidos</h3>
+        <span id="followingCount">0</span>
+      </div>
+      <div class="card">
+        <h3>No te siguen</h3>
+        <span id="notFollowingBackCount">0</span>
+      </div>
+      <div class="card">
+        <h3>No seguís</h3>
+        <span id="fansCount">0</span>
+      </div>
+      <div class="card">
+        <h3>Mutuos</h3>
+        <span id="mutualsCount">0</span>
+      </div>
+    </section>
+
+    <section id="results" class="results hidden">
+      <div class="info-banner">
+        <strong>Aclaración:</strong> esta app analiza el archivo exportado por Instagram que subiste.
+        No consulta tu cuenta en tiempo real. Los resultados reflejan el estado capturado en ese archivo
+        y pueden diferir de lo que ves hoy en Instagram.
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" id="tabs">
+          <button class="tab active" data-tab="notFollowingBack">No te siguen</button>
+          <button class="tab" data-tab="fans">No seguís</button>
+          <button class="tab" data-tab="mutuals">Mutuos</button>
+          <button class="tab" data-tab="followers">Seguidores</button>
+          <button class="tab" data-tab="following">Seguidos</button>
+        </div>
+
+        <div class="actions">
+          <input type="text" id="search" placeholder="Buscar usuario..." />
+          <button id="exportCsvButton" class="secondary-button">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="view-header">
+        <div class="view-title" id="viewTitle">Vista actual: No te siguen</div>
+        <div class="view-count" id="viewCount">0 resultados</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Perfil</th>
+              <th>Origen</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="mobileCards" class="mobile-cards"></div>
+
+      <p id="emptyState" class="empty-state hidden">
+        No hay resultados para mostrar.
+      </p>
+    </section>
+
+    <div id="detailModal" class="modal hidden">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Detalle del registro</h3>
+          <button id="closeModalButton" class="close-button">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
